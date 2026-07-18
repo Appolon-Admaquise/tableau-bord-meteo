@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de Bord Météo</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header>
+    <h1>🌤
+        
+        Tableau de Bord Météo</h1>
+</header>
+
+<main>
+
+    <div class="search-section">
+
+        <form id="weatherForm">
+
+            <label for="city">Nom de la ville</label>
+
+            <input
+                type="text"
+                id="city"
+                placeholder="Ex: Jacmel"
+                aria-describedby="error-message">
+
+            <p id="error-message"></p>
+
+            <button type="submit">Rechercher</button>
+
+        </form>
+
+    </div>
+
+   <section id="loading" class="hidden">
+    <div class="spinner"></div>
+
+    <div class="sun">
+        ☀️
+    </div>
+
+    <div class="loading-section">
+        <p>Chargement...</p>
+    </div>
+</section>
+
+   <section id="result" class="card hidden">
+
+        <h2 id="cityName"></h2>
+
+<div class="info-box">
+
+    <strong>🌡 Température</strong>
+
+    <span id="temperature"></span>
+
+</div>
+
+
+<div class="info-box">
+
+    <strong>💨 Vent</strong>
+
+    <span id="wind"></span>
+
+</div>
+
+
+<div class="info-box">
+
+    <strong>🌤 Météo</strong>
+
+    <span id="weather"></span>
+
+</div>
+    </section>
+
+</main>
+
+<footer>
+    <p>LOG3500 - Devoir 2</p>
+</footer>
+
+<script src="js/app.js"></script>
+
+</body>

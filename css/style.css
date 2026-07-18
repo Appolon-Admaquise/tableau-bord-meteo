@@ -1,0 +1,408 @@
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body {
+
+    margin: 0;
+    min-height: 100vh;
+
+    font-family: Arial, Helvetica, sans-serif;
+
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+
+    transition: background-image 1s ease;
+
+    color: white;
+
+}
+
+
+
+/* ☀️ Soleil */
+
+body.sunny {
+
+    background-image:
+    linear-gradient(
+        rgba(0,0,0,0.25),
+        rgba(0,0,0,0.25)
+    ),
+    url("../images/sunny.jpg");
+
+}
+
+
+
+/* ☁️ Nuageux */
+
+body.cloudy {
+
+    background-image:
+    linear-gradient(
+        rgba(0,0,0,0.35),
+        rgba(0,0,0,0.35)
+    ),
+    url("../images/cloud.jpg");
+
+}
+
+
+
+/* 🌧️ Pluie */
+
+body.rainy {
+
+    background-image:
+    linear-gradient(
+        rgba(0,0,0,0.40),
+        rgba(0,0,0,0.40)
+    ),
+    url("../images/rain.jpg");
+
+}
+
+
+
+/* 🌙 Nuit */
+
+body.night {
+
+    background-image:
+    linear-gradient(
+        rgba(0,0,0,0.45),
+        rgba(0,0,0,0.45)
+    ),
+    url("../images/night.jpg");
+
+}
+
+
+
+/* 🌧️ Animation pluie */
+
+.rain {
+
+    animation: fall 2s infinite;
+
+}
+
+
+
+/* Animation de transition */
+
+@keyframes fall {
+
+    from {
+
+        transform: translateY(0);
+
+    }
+
+    to {
+
+        transform: translateY(10px);
+
+    }
+
+}
+}
+
+header {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+
+    padding: 25px;
+}
+
+
+header h1 {
+    text-align: center;
+
+    font-size: 40px;
+
+    margin: 0;
+
+    text-shadow: 2px 2px 5px black;
+}
+
+main {
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 70vh;
+
+}
+
+.search-section {
+
+    background: rgba(255,255,255,0.20);
+
+    backdrop-filter: blur(10px);
+
+    padding: 25px;
+
+    border-radius: 20px;
+
+    width: 350px;
+
+    box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+
+    color: white;
+
+    text-align: center;
+
+}
+
+form{
+    display:flex;
+    flex-direction:column;
+    gap:15px;
+}
+
+input{
+    padding:15px;
+
+    border:none;
+    border-radius:12px;
+
+    font-size:1rem;
+
+    outline:none;
+
+    background:rgba(255,255,255,.9);
+}
+
+button{
+    padding:15px;
+
+    border:none;
+    border-radius:12px;
+
+    background:#0066ff;
+
+    color:white;
+
+    font-size:1rem;
+    font-weight:bold;
+
+    cursor:pointer;
+
+    transition:.3s;
+}
+
+button:hover{
+    transform:translateY(-3px);
+    box-shadow:0 8px 20px rgba(0,0,0,.25);
+}
+
+.card {
+
+    background: rgba(255,255,255,0.85);
+
+    color: #222;
+
+    width: 380px;
+
+    padding: 30px;
+
+    margin-top: 25px;
+
+    border-radius: 25px;
+
+    box-shadow:
+    0 10px 30px rgba(0,0,0,0.35);
+
+    text-align: center;
+
+    backdrop-filter: blur(10px);
+
+}
+
+.card h2 {
+
+    font-size: 30px;
+
+    margin-bottom: 20px;
+
+    color: #0066cc;
+
+}
+
+.card p{
+    margin:15px 0;
+    font-size:1.2rem;
+}
+
+.hidden{
+    display:none;
+}
+
+#error-message{
+    color:#ffeb3b;
+    font-weight:bold;
+}
+
+footer{
+    text-align:center;
+    padding:20px;
+}
+
+.spinner{
+    width:50px;
+    height:50px;
+
+    border:5px solid rgba(255,255,255,.3);
+
+    border-top:5px solid white;
+
+    border-radius:50%;
+
+    animation:spin 1s linear infinite;
+}
+.sun{
+
+font-size:80px;
+
+animation:
+rotation 8s linear infinite;
+
+}
+
+
+@keyframes rotation{
+
+from{
+transform:rotate(0deg);
+}
+
+to{
+transform:rotate(360deg);
+}
+
+}
+.info-box {
+
+    background: rgba(255,255,255,0.6);
+
+    border-radius: 15px;
+
+    padding: 15px;
+
+    margin: 12px 0;
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 8px;
+
+    font-size: 18px;
+
+}
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, Helvetica, sans-serif;
+
+    background-image:
+        linear-gradient(
+            rgba(0, 0, 0, 0.35),
+            rgba(0, 0, 0, 0.35)
+        ),
+        url("../images/paysage.jpg");
+
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+
+    color: white;
+}
+body.sunny{
+
+background-image:url("../images/sunny.jpg");
+
+}
+.rain{
+
+animation:
+fall 2s infinite;
+
+}
+body.rainy{
+
+background-image:url("../images/rain.jpg");
+
+}
+body.cloudy{
+
+background-image:url("../images/cloud.jpg");
+
+}
+.night{
+
+background:
+linear-gradient(
+#00111f,
+#000
+);
+
+color:white;
+
+}
+.night{
+
+background:
+linear-gradient(
+#00111f,
+#000
+);
+
+color:white;
+
+}
+
+
+@keyframes fall{
+
+0%{
+transform:translateY(-20px);
+}
+
+100%{
+transform:translateY(20px);
+}
+
+}
+@keyframes spin{
+
+    0%{
+        transform:rotate(0deg);
+    }
+
+    100%{
+        transform:rotate(360deg);
+    }
+
+}
+
+@media(max-width:768px){
+
+    header h1{
+        font-size:1.8rem;
+    }
+
+    .card{
+        width:95%;
+    }
+
+}
