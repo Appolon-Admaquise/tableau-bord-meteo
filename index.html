@@ -1,90 +1,444 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tableau de Bord Météo</title>
+    <title>Météo | Tableau de bord météorologique interactif</title>
+    <meta name="description" content="Consultez la météo en temps réel : prévisions horaires, météo sur 7 jours, indice UV, humidité, géolocalisation et villes favorites.">
+    <meta name="theme-color" content="#5B9CE6">
+
+    <!-- Balises Open Graph pour un aperçu attractif sur les réseaux sociaux -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Tableau de bord Météo en Direct">
+    <meta property="og:description" content="Découvrez la météo de votre ville en un coup d'œil : prévisions horaires, 7 jours, indice UV et alertes météo.">
+    <meta property="og:image" content="images/sunny.jpg">
+
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="css/style.css">
+    <script src="js/app.js" defer></script>
 </head>
+
 <body>
 
-<header>
-    <h1>🌤
-        
-        Tableau de Bord Météo</h1>
-</header>
+    <div class="app-shell">
+        <div class="dashboard-frame theme-sunny" id="weatherCard" aria-busy="true">
 
-<main>
+            <!-- =====================================
+                 COLONNE GAUCHE (PANNEAU DYNAMIQUE)
+            ====================================== -->
+            <aside class="sidebar-blue" id="sidebarPanel">
 
-    <div class="search-section">
+                <!-- Barre supérieure : Ajout ville + Points favoris + Toggle °C/°F -->
+                <div class="sidebar-top">
+                    <button type="button" class="add-city-btn" id="focusSearchBtn" title="Rechercher une nouvelle ville" aria-label="Rechercher une nouvelle ville">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                            <path d="M12 5v14M5 12h14"/>
+                        </svg>
+                    </button>
 
-        <form id="weatherForm">
+                    <!-- Indicateurs dynamiques des villes favorites -->
+                    <nav class="page-dots" id="favDots" aria-label="Villes favorites"></nav>
 
-            <label for="city">Nom de la ville</label>
+                    <div class="unit-toggle" role="group" aria-label="Unité de température">
+                        <span class="unit-label active" id="labelC">°C</span>
+                        <button type="button" class="toggle-switch" id="unitToggle" aria-pressed="false" aria-label="Basculer entre Celsius et Fahrenheit">
+                            <span class="toggle-thumb"></span>
+                        </button>
+                        <span class="unit-label" id="labelF">°F</span>
+                    </div>
+                </div>
 
-            <input
-                type="text"
-                id="city"
-                placeholder="Ex: Jacmel"
-                aria-describedby="error-message">
+                <!-- Ville, Favori, Date et Soleil -->
+                <div class="sidebar-meta">
+                    <div class="meta-left">
+                        <div class="city-row">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+                            </svg>
+                            <h1 id="cityName">Jacmel, Haïti</h1>
+                            <button type="button" class="fav-heart-btn" id="toggleFavBtn" title="Ajouter ou retirer des favoris" aria-label="Ajouter aux favoris">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <p class="date-text" id="currentDate">Aujourd'hui</p>
+                    </div>
 
-            <p id="error-message"></p>
+                    <div class="meta-right">
+                        <div class="sun-row" title="Lever du soleil">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                                <path d="M12 2v4M4.93 10.93l2.83 2.83M2 18h2M20 18h2M19.07 10.93l-2.83 2.83M22 22H2M8 6l4-4 4 4M16 18a4 4 0 0 0-8 0"/>
+                            </svg>
+                            <span id="sunriseTime">--:--</span>
+                        </div>
+                        <div class="sun-row" title="Coucher du soleil">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                                <path d="M12 10V2M4.93 10.93l2.83 2.83M2 18h2M20 18h2M19.07 10.93l-2.83 2.83M22 22H2M16 6l-4 4-4-4M16 18a4 4 0 0 0-8 0"/>
+                            </svg>
+                            <span id="sunsetTime">--:--</span>
+                        </div>
+                    </div>
+                </div>
 
-            <button type="submit">Rechercher</button>
+                <!-- Température principale + Flèches navigation favoris -->
+                <div class="sidebar-hero">
+                    <div class="temp-row">
+                        <button type="button" class="chevron-btn" id="prevFavBtn" title="Ville favorite précédente" aria-label="Ville favorite précédente">‹</button>
+                        <div class="hero-temp">
+                            <span id="temperatureValue">--</span><span class="deg" id="heroUnit">°C</span>
+                        </div>
 
-        </form>
+                        <button type="button" class="chevron-btn" id="nextFavBtn" title="Ville favorite suivante" aria-label="Ville favorite suivante">›</button>
+                    </div>
+                    <div class="hero-condition">
+                        <span id="conditionIcon">☀️</span>
+                        <span id="conditionText">Chargement…</span>
+                    </div>
+                    <div class="cold-badge" id="coldBadge" hidden>❄️ Risque de gel</div>
+                </div>
 
+                <!-- Illustration Urbaine SVG avec effets météo dynamiques -->
+                <div class="city-illustration" aria-hidden="true">
+                    <svg viewBox="0 0 320 260" fill="none">
+                        <!-- Étoiles (Nuit) -->
+                        <g class="weather-fx fx-night" fill="#FFFFFF" opacity="0">
+                            <circle cx="48" cy="28" r="1.8"/>
+                            <circle cx="130" cy="20" r="2.2"/>
+                            <circle cx="215" cy="32" r="1.8"/>
+                            <circle cx="275" cy="24" r="2.2"/>
+                            <circle cx="95" cy="50" r="1.5"/>
+                        </g>
+
+                        <!-- Rayons du soleil (Ensoleillé) -->
+                        <g class="weather-fx fx-sunny" stroke="#FDE047" stroke-width="3" stroke-linecap="round" opacity="0">
+                            <line x1="170" y1="68" x2="170" y2="54"/>
+                            <line x1="225" y1="90" x2="235" y2="80"/>
+                            <line x1="248" y1="145" x2="262" y2="145"/>
+                            <line x1="115" y1="90" x2="105" y2="80"/>
+                        </g>
+
+                        <!-- Nuages -->
+                        <g class="weather-clouds">
+                            <path d="M25 85h45a12 12 0 0 0 0-24 16 16 0 0 0-30-5 14 14 0 0 0-15 29Z" fill="#ffffff" fill-opacity="0.82"/>
+                            <path d="M235 65h50a13 13 0 0 0 0-26 17 17 0 0 0-32-6 15 15 0 0 0-18 32Z" fill="#ffffff" fill-opacity="0.82"/>
+                            <path class="extra-cloud" d="M135 55h58a14 14 0 0 0 0-28 19 19 0 0 0-36-7 16 16 0 0 0-22 35Z" fill="#ffffff" fill-opacity="0"/>
+                        </g>
+
+                        <!-- Gouttes de pluie (Pluie / Orage) -->
+                        <g class="weather-fx fx-rainy" stroke="#BAE6FD" stroke-width="2.5" stroke-linecap="round" opacity="0">
+                            <line x1="45" y1="95" x2="39" y2="112"/>
+                            <line x1="65" y1="95" x2="59" y2="112"/>
+                            <line x1="150" y1="68" x2="144" y2="85"/>
+                            <line x1="172" y1="68" x2="166" y2="85"/>
+                            <line x1="250" y1="78" x2="244" y2="95"/>
+                            <line x1="272" y1="78" x2="266" y2="95"/>
+                        </g>
+
+                        <!-- Flocons de neige (Froid / Neige) -->
+                        <g class="weather-fx fx-snow" fill="#FFFFFF" opacity="0">
+                            <circle cx="48" cy="100" r="2.8"/>
+                            <circle cx="88" cy="120" r="2.2"/>
+                            <circle cx="145" cy="75" r="3"/>
+                            <circle cx="195" cy="95" r="2.5"/>
+                            <circle cx="245" cy="82" r="2.8"/>
+                            <circle cx="280" cy="115" r="2.2"/>
+                        </g>
+
+                        <!-- Soleil / Lune -->
+                        <circle id="celestialBody" cx="170" cy="145" r="56" fill="#F6B945"/>
+
+                        <!-- Gratte-ciel gauche -->
+                        <rect x="65" y="130" width="22" height="130" fill="#B8C4D4"/>
+                        <rect x="70" y="140" width="4" height="110" fill="#7D8FA6"/>
+                        <rect x="78" y="140" width="4" height="110" fill="#7D8FA6"/>
+                        <!-- Tour principale -->
+                        <rect x="103" y="45" width="3" height="38" fill="#5D6D82"/>
+                        <polygon points="104.5,80 96,105 113,105" fill="#7D8FA6"/>
+                        <rect x="92" y="105" width="25" height="25" fill="#DCE4EE"/>
+                        <rect x="85" y="130" width="39" height="130" fill="#E8EEF5"/>
+                        <rect x="105" y="130" width="19" height="130" fill="#A9B7C9"/>
+                        <!-- Fenêtres tour principale -->
+                        <rect x="91" y="140" width="3" height="115" fill="#6F8199"/>
+                        <rect x="98" y="140" width="3" height="115" fill="#6F8199"/>
+                        <rect x="110" y="140" width="3" height="115" fill="#5A6B82"/>
+                        <rect x="117" y="140" width="3" height="115" fill="#5A6B82"/>
+                        <!-- Immeubles avant-plan -->
+                        <rect x="42" y="185" width="36" height="75" fill="#DCE4EE"/>
+                        <rect x="62" y="185" width="16" height="75" fill="#9AA9BD"/>
+                        <rect x="124" y="195" width="54" height="65" fill="#C7D2E0"/>
+                        <rect x="155" y="195" width="23" height="65" fill="#8C9CB0"/>
+                        <!-- Quadrillage fenêtres immeuble droite -->
+                        <g fill="#5A6B82">
+                            <rect x="130" y="204" width="6" height="6"/>
+                            <rect x="140" y="204" width="6" height="6"/>
+                            <rect x="130" y="216" width="6" height="6"/>
+                            <rect x="140" y="216" width="6" height="6"/>
+                            <rect x="130" y="228" width="6" height="6"/>
+                            <rect x="140" y="228" width="6" height="6"/>
+                            <rect x="130" y="240" width="6" height="6"/>
+                            <rect x="140" y="240" width="6" height="6"/>
+                        </g>
+                        <!-- Arbres -->
+                        <circle cx="48" cy="242" r="14" fill="#587058"/>
+                        <circle cx="62" cy="246" r="12" fill="#465C46"/>
+                        <circle cx="178" cy="244" r="13" fill="#587058"/>
+                    </svg>
+                </div>
+
+            </aside>
+
+            <!-- =====================================
+                 COLONNE DROITE (CONTENU PRINCIPAL)
+            ====================================== -->
+            <main class="main-panel">
+
+                <!-- En-tête + Conseil intelligent + Recherche + GPS + Partage -->
+                <header class="panel-header">
+                    <div class="welcome-text">
+                        <h2>Bienvenue sur votre météo !</h2>
+                        <p class="smart-tip" id="smartTip">Consultez les informations météorologiques du jour</p>
+                    </div>
+
+                    <div class="header-actions">
+                        <form id="weatherForm" class="inline-search" novalidate>
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                                <circle cx="11" cy="11" r="8"/>
+                                <path d="m21 21-4.3-4.3"/>
+                            </svg>
+                            <input type="text" id="city" name="city" placeholder="Rechercher une ville…" autocomplete="off" maxlength="120" aria-label="Nom de la ville">
+                            <button type="submit" id="searchButton">OK</button>
+                        </form>
+
+                        <!-- Bouton Géolocalisation -->
+                        <button type="button" class="action-chip-btn" id="geoLocateBtn" title="Utiliser ma position actuelle" aria-label="Utiliser ma position actuelle">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="3"/>
+                                <path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+                            </svg>
+                            <span>Ma position</span>
+                        </button>
+
+                        <!-- Bouton Partager -->
+                        <button type="button" class="action-chip-btn" id="shareWeatherBtn" title="Copier le bulletin météo pour partager">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+                                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+                            </svg>
+                            <span id="shareBtnText">Partager</span>
+                        </button>
+                    </div>
+                </header>
+
+                <!-- Barre des villes favorites -->
+                <nav class="favorites-bar" id="favoritesBar" aria-label="Villes enregistrées"></nav>
+
+                <!-- Messages d'erreur ou chargement -->
+                <p id="error-message" class="error-banner" role="alert" hidden></p>
+                <div id="loading" class="loading-banner" role="status" hidden>
+                    <span class="spinner"></span>
+                    <span id="loadingText">Recherche de la météo…</span>
+                </div>
+
+                <!-- Carte 1 : Prévisions Horaires / 7 Jours -->
+                <section class="card-block upcoming-card" aria-label="Prévisions météorologiques">
+                    <div class="card-header">
+                        <h3 id="forecastTitle">Prochaines heures</h3>
+                        <div class="card-tabs" role="tablist">
+                            <button type="button" class="tab-pill active" id="tabHourly" role="tab" aria-selected="true" aria-controls="hourlyView">
+                                Prochaines heures
+                            </button>
+                            <button type="button" class="tab-pill" id="tabDaily" role="tab" aria-selected="false" aria-controls="dailyView">
+                                7 prochains jours ›
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Vue 1 : Graphique des prochaines heures -->
+                    <div id="hourlyView" class="hourly-chart-container" role="tabpanel" aria-labelledby="tabHourly">
+                        <div class="hourly-grid" id="hourlyGrid"></div>
+                        <div class="rain-chart-wrap">
+                            <svg id="rainAreaChart" viewBox="0 0 700 60" preserveAspectRatio="none"></svg>
+                        </div>
+                        <div class="hourly-probs" id="hourlyProbs"></div>
+                    </div>
+
+                    <!-- Vue 2 : Prévisions sur 7 jours -->
+                    <div id="dailyView" class="daily-forecast-grid" role="tabpanel" aria-labelledby="tabDaily" hidden></div>
+                </section>
+
+                <!-- Carte 2 : Plus de détails sur la météo du jour -->
+                <section class="details-section" aria-label="Plus de détails sur la météo du jour">
+                    <h3 class="section-title">Plus de détails sur la météo d'aujourd'hui</h3>
+
+                    <div class="metrics-grid">
+
+                        <!-- 1. Humidité -->
+                        <article class="metric-card">
+                            <div class="metric-top">
+                                <h4>Humidité</h4>
+                                <span class="metric-icon">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                                    </svg>
+                                </span>
+                            </div>
+                            <div class="metric-value">
+                                <strong id="humidityValue">--%</strong>
+                                <span class="metric-status" id="humidityStatus">--</span>
+                            </div>
+                            <div class="segmented-bar three-cols">
+                                <div class="seg-item">
+                                    <small>faible</small>
+                                    <div class="track"><div class="fill" id="humBar1"></div></div>
+                                </div>
+                                <div class="seg-item">
+                                    <small>normal</small>
+                                    <div class="track"><div class="fill" id="humBar2"></div></div>
+                                </div>
+                                <div class="seg-item">
+                                    <small>élevé</small>
+                                    <div class="track"><div class="fill" id="humBar3"></div></div>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- 2. Vent -->
+                        <article class="metric-card">
+                            <div class="metric-top">
+                                <h4>Vent</h4>
+                                <span class="metric-icon">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                                        <path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/>
+                                        <path d="M9.6 4.6A2 2 0 1 1 11 8H2"/>
+                                        <path d="M12.6 19.4A2 2 0 1 0 14 16H2"/>
+                                    </svg>
+                                </span>
+                            </div>
+                            <div class="wind-gauge">
+                                <svg viewBox="0 0 120 65" class="gauge-svg">
+                                    <path d="M 15 55 A 45 45 0 0 1 105 55" fill="none" stroke="#E2E8F0" stroke-width="7" stroke-linecap="round"/>
+                                    <path id="windArc" d="M 15 55 A 45 45 0 0 1 105 55" fill="none" stroke="#5B9CE6" stroke-width="7" stroke-linecap="round" stroke-dasharray="141" stroke-dashoffset="100"/>
+                                </svg>
+                                <div class="wind-center">
+                                    <strong id="windValue">-- km/h</strong>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- 3. Précipitations -->
+                        <article class="metric-card">
+                            <div class="metric-top">
+                                <h4>Précipitations</h4>
+                                <span class="metric-icon">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                                        <path d="M20 16.2A4.5 4.5 0 0 0 17.5 8h-1.8A7 7 0 1 0 4 14.9"/>
+                                        <path d="M16 14v6M8 14v6M12 16v6"/>
+                                    </svg>
+                                </span>
+                            </div>
+                            <div class="metric-value">
+                                <strong id="precipValue">-- mm</strong>
+                            </div>
+                            <div class="segmented-bar ten-cols" id="precipBars">
+                                <div class="seg-item"><small>0</small><div class="track"><div class="fill"></div></div></div>
+                                <div class="seg-item"><small>10</small><div class="track"><div class="fill"></div></div></div>
+                                <div class="seg-item"><small>20</small><div class="track"><div class="fill"></div></div></div>
+                                <div class="seg-item"><small>30</small><div class="track"><div class="fill"></div></div></div>
+                                <div class="seg-item"><small>40</small><div class="track"><div class="fill"></div></div></div>
+                                <div class="seg-item"><small>50</small><div class="track"><div class="fill"></div></div></div>
+                                <div class="seg-item"><small>60</small><div class="track"><div class="fill"></div></div></div>
+                                <div class="seg-item"><small>70</small><div class="track"><div class="fill"></div></div></div>
+                                <div class="seg-item"><small>80</small><div class="track"><div class="fill"></div></div></div>
+                                <div class="seg-item"><small>90</small><div class="track"><div class="fill"></div></div></div>
+                            </div>
+                        </article>
+
+                        <!-- 4. Indice UV -->
+                        <article class="metric-card">
+                            <div class="metric-top">
+                                <h4>Indice UV</h4>
+                                <span class="metric-icon">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                                        <circle cx="12" cy="12" r="4"/>
+                                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+                                    </svg>
+                                </span>
+                            </div>
+                            <div class="metric-value">
+                                <strong id="uvValue">--</strong>
+                                <span class="metric-status" id="uvStatus">--</span>
+                            </div>
+                            <div class="segmented-bar five-cols" id="uvBars">
+                                <div class="seg-item"><small>0-2</small><div class="track"><div class="fill"></div></div></div>
+                                <div class="seg-item"><small>3-5</small><div class="track"><div class="fill"></div></div></div>
+                                <div class="seg-item"><small>6-7</small><div class="track"><div class="fill"></div></div></div>
+                                <div class="seg-item"><small>8-10</small><div class="track"><div class="fill"></div></div></div>
+                                <div class="seg-item"><small>11+</small><div class="track"><div class="fill"></div></div></div>
+                            </div>
+                        </article>
+
+                        <!-- 5. Température ressentie -->
+                        <article class="metric-card">
+                            <div class="metric-top">
+                                <h4>Ressenti</h4>
+                                <span class="metric-icon">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                                        <path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/>
+                                    </svg>
+                                </span>
+                            </div>
+                            <div class="metric-value">
+                                <strong id="feelsLikeValue">--°</strong>
+                            </div>
+                            <div class="single-range">
+                                <div class="range-labels">
+                                    <span>0°</span>
+                                    <span>25°</span>
+                                    <span>50°</span>
+                                </div>
+                                <div class="track"><div class="fill" id="feelsLikeBar"></div></div>
+                            </div>
+                        </article>
+
+                        <!-- 6. Risque de pluie -->
+                        <article class="metric-card">
+                            <div class="metric-top">
+                                <h4>Risque de pluie</h4>
+                                <span class="metric-icon">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                                        <path d="M23 12a11.05 11.05 0 0 0-22 0zm-5 7a3 3 0 0 1-6 0v-7"/>
+                                    </svg>
+                                </span>
+                            </div>
+                            <div class="metric-value">
+                                <strong id="rainChanceValue">--%</strong>
+                            </div>
+                            <div class="single-range">
+                                <div class="range-labels">
+                                    <span>0%</span>
+                                    <span>25%</span>
+                                    <span>50%</span>
+                                    <span>75%</span>
+                                    <span>100%</span>
+                                </div>
+                                <div class="track"><div class="fill" id="rainChanceBar"></div></div>
+                            </div>
+                        </article>
+
+                    </div>
+                </section>
+
+                <!-- Pied de page -->
+                <footer class="panel-footer">
+                    <span id="updatedText">Actualisé en temps réel</span>
+                    <span>Données Open-Meteo</span>
+                </footer>
+
+            </main>
+        </div>
     </div>
-
-   <section id="loading" class="hidden">
-    <div class="spinner"></div>
-
-    <div class="sun">
-        ☀️
-    </div>
-
-    <div class="loading-section">
-        <p>Chargement...</p>
-    </div>
-</section>
-
-   <section id="result" class="card hidden">
-
-        <h2 id="cityName"></h2>
-
-<div class="info-box">
-
-    <strong>🌡 Température</strong>
-
-    <span id="temperature"></span>
-
-</div>
-
-
-<div class="info-box">
-
-    <strong>💨 Vent</strong>
-
-    <span id="wind"></span>
-
-</div>
-
-
-<div class="info-box">
-
-    <strong>🌤 Météo</strong>
-
-    <span id="weather"></span>
-
-</div>
-    </section>
-
-</main>
-
-<footer>
-    <p>LOG3500 - Devoir 2</p>
-</footer>
-
-<script src="js/app.js"></script>
 
 </body>
+</html>
