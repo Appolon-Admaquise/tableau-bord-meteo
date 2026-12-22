@@ -14,15 +14,44 @@ app.use(express.json());
 const GEO_API = ["https://", "geocoding-api.", "open-meteo.com", "/v1/search"].join("");
 const WEATHER_API = ["https://", "api.", "open-meteo.com", "/v1/forecast"].join("");
 
-// Initialisation sécurisée de l'Agent IA avec ta clé cachée dans .env
 const ai = process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY !== "ta_cle_api_secrete_ici"
     ? new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY })
     : null;
 
+// Configuration Freemium (3 essais gratuits par jour par adresse IP)
+const FREE_DAILY_LIMIT = 3;
+const usageTracker = new Map();
+
+function getValidProCodes() {
+    const raw = process.env.PRO_ACCESS_CODES || "METEO-PRO-2026";
+    return raw
+        .split(",")
+        .map((c) => c.trim().toUpperCase())
+        .filter(Boolean);
+}
+
+function isProUser(code) {
+    if (!code || typeof code !== "string") return false;
+    return getValidProCodes().includes(code.trim().toUpperCase());
+}
+
+function checkAndIncrementFreeQuota(ip) {
+    const today = new Date().toISOString().slice(0, 10);
+    const key = `${ip}_${today}`;
+    const currentCount = usageTracker.get(key) || 0;
+
+    if (currentCount >= FREE_DAILY_LIMIT) {
+        return { allowed: false, remaining: 0 };
+    }
+
+    const nextCount = currentCount + 1;
+    usageTracker.set(key, nextCount);
+    return { allowed: true, remaining: FREE_DAILY_LIMIT - nextCount };
+}
+
 // 1. Route météo sécurisée
 app.get("/api/meteo", async (req, res) => {
     const city = (req.query.city || "").trim();
-
     if (!city) {
         return res.status(400).json({ error: "Veuillez fournir le nom d'une ville." });
     }
@@ -37,7 +66,6 @@ app.get("/api/meteo", async (req, res) => {
         }
 
         const place = geoData.results[0];
-
         const weatherUrl = `${WEATHER_API}?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,is_day&hourly=temperature_2m,precipitation_probability,weather_code,uv_index&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max&timezone=auto&forecast_days=7`;
         const weatherRes = await fetch(weatherUrl);
         const weatherData = await weatherRes.json();
@@ -49,9 +77,18 @@ app.get("/api/meteo", async (req, res) => {
     }
 });
 
-// 2. Route Agent IA décisionnel avec bascule automatique de modèle
+// 2. Route de vérification d'un Code d'accès Pro
+app.post("/api/verify-pro", (req, res) => {
+    const { proCode } = req.body || {};
+    if (isProUser(proCode)) {
+        return res.json({ valid: true, message: "Accès Pro illimité activé !" });
+    }
+    return res.status(401).json({ valid: false, error: "Code d'accès Pro invalide." });
+});
+
+// 3. Route Agent IA décisionnel avec protection Freemium
 app.post("/api/conseil-ia", async (req, res) => {
-    const { city, question, weatherSummary } = req.body || {};
+    const { city, question, weatherSummary, proCode } = req.body || {};
 
     if (!city || !weatherSummary) {
         return res.status(400).json({ error: "Données météo manquantes pour l'analyse IA." });
@@ -61,6 +98,23 @@ app.post("/api/conseil-ia", async (req, res) => {
         return res.status(503).json({
             error: "Clé API IA non configurée dans backend/.env (GEMINI_API_KEY)."
         });
+    }
+
+    const proActive = isProUser(proCode);
+    let remainingFree = "illimité";
+
+    if (!proActive) {
+        const clientIp = req.headers["x-forwarded-for"]?.split(",")[0] || req.socket.remoteAddress || "local";
+        const quota = checkAndIncrementFreeQuota(clientIp);
+
+        if (!quota.allowed) {
+            return res.status(402).json({
+                limitReached: true,
+                remaining: 0,
+                error: "Vous avez utilisé vos 3 analyses IA gratuites du jour. Entrez un Code Pro pour un accès illimité."
+            });
+        }
+        remainingFree = quota.remaining;
     }
 
     const prompt = `Tu es un assistant expert en analyse météorologique et aide à la décision (agriculture, navigation, logistique et événements).
@@ -77,7 +131,6 @@ Donne une réponse claire, structurée en 3 points courts (Recommandation princi
         "models/gemini-3.1-flash-lite"
     ];
 
-
     let lastError = null;
 
     for (const modelName of modelsToTry) {
@@ -86,7 +139,11 @@ Donne une réponse claire, structurée en 3 points courts (Recommandation princi
                 model: modelName,
                 contents: prompt
             });
-            return res.json({ advice: response.text, model: modelName });
+            return res.json({
+                advice: response.text,
+                isPro: proActive,
+                remaining: remainingFree
+            });
         } catch (error) {
             console.warn(`Modèle ${modelName} indisponible :`, error.message);
             lastError = error;
@@ -98,24 +155,9 @@ Donne une réponse claire, structurée en 3 points courts (Recommandation princi
         error: lastError?.message || "Impossible de générer l'analyse IA pour le moment."
     });
 });
-app.get("/api/models", async (req, res) => {
-    try {
-        const list = await ai.models.list();
-        const names = [];
-        for await (const m of list) {
-            names.push(m.name);
-        }
-        res.json({ models: names });
-    } catch (e) {
-        res.status(500).json({ error: e.message });
-    }
-});
 
-// Maintenir le processus Node actif sous Windows
 app.listen(PORT, "0.0.0.0", () => {
-    console.log(`✅ Serveur Backend + Agent IA actif sur http://localhost:${PORT}`);
+    console.log(`✅ Serveur Backend + Freemium + Agent IA actif sur http://localhost:${PORT}`);
 });
 
-// Maintenir le processus Node actif sous Windows
 setInterval(() => {}, 3600000);
-
