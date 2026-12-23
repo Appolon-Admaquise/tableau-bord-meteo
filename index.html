@@ -15,7 +15,7 @@
     <meta property="og:image" content="images/sunny.jpg">
 
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/style.css"> 
     <script src="js/app.js" defer></script>
 </head>
 
@@ -266,6 +266,36 @@
 
                     <!-- Vue 2 : Prévisions sur 7 jours -->
                     <div id="dailyView" class="daily-forecast-grid" role="tabpanel" aria-labelledby="tabDaily" hidden></div>
+                </section>
+                <!-- Carte IA : Conseiller décisionnel (Agent IA sécurisé via Backend) -->
+                                <!-- Carte IA : Conseiller décisionnel Freemium -->
+                <section class="card-block ai-advisor-card" aria-label="Assistant Météo IA">
+                    <div class="card-header">
+                        <div class="ai-title-wrap">
+                            <span class="ai-badge" id="aiPlanBadge">✨ 3 ESSAIS GRATUITS</span>
+                            <h3>Conseiller Météo & Décision</h3>
+                        </div>
+                        <div class="ai-presets">
+                            <button type="button" class="ai-preset-btn" data-ai-prompt="Est-ce favorable pour l'agriculture ou l'arrosage aujourd'hui ?">🌱 Agriculture</button>
+                            <button type="button" class="ai-preset-btn" data-ai-prompt="Les conditions sont-elles sûres pour la pêche ou la navigation en mer ?">⛵ Navigation</button>
+                            <button type="button" class="ai-preset-btn" data-ai-prompt="Puis-je organiser un événement en plein air aujourd'hui ?">🎪 Événement</button>
+                            <button type="button" class="pro-unlock-toggle" id="toggleProBoxBtn">🔑 Code Pro</button>
+                        </div>
+                    </div>
+
+                    <!-- Encadré d'activation Code Pro (masqué par défaut) -->
+                    <div id="proUnlockBox" class="pro-unlock-box" hidden>
+                        <input type="text" id="proCodeInput" placeholder="Entrez votre code (ex: METEO-PRO-2026)" aria-label="Code d'accès Pro">
+                        <button type="button" id="activateProBtn">Activer Pro</button>
+                        <span id="proStatusMsg" class="pro-status-msg"></span>
+                    </div>
+
+                    <form id="aiForm" class="ai-input-row">
+                        <input type="text" id="aiQuestionInput" placeholder="Posez une question métier sur la météo de cette ville…" maxlength="200" aria-label="Question pour l'agent IA">
+                        <button type="submit" id="askAiBtn">Analyser avec l'IA</button>
+                    </form>
+
+                    <div id="aiResponseBox" class="ai-response-box" hidden></div>
                 </section>
 
                 <!-- Carte 2 : Plus de détails sur la météo du jour -->

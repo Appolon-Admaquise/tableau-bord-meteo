@@ -760,3 +760,157 @@ elements.unitToggle.addEventListener("click", () => {
 // Initialisation
 renderFavoritesUI(favoriteCities[0]);
 searchWeather(favoriteCities[0] || CONFIG.DEFAULT_CITY);
+/* ==========================================
+/* ==========================================
+   9. CONNEXION À L'AGENT IA & FREEMIUM
+========================================== */
+const aiForm = document.getElementById("aiForm");
+const aiQuestionInput = document.getElementById("aiQuestionInput");
+const askAiBtn = document.getElementById("askAiBtn");
+const aiResponseBox = document.getElementById("aiResponseBox");
+const aiPlanBadge = document.getElementById("aiPlanBadge");
+
+const toggleProBoxBtn = document.getElementById("toggleProBoxBtn");
+const proUnlockBox = document.getElementById("proUnlockBox");
+const proCodeInput = document.getElementById("proCodeInput");
+const activateProBtn = document.getElementById("activateProBtn");
+const proStatusMsg = document.getElementById("proStatusMsg");
+
+const PRO_STORAGE_KEY = "meteo_pro_access_code";
+let savedProCode = localStorage.getItem(PRO_STORAGE_KEY) || "";
+
+function updatePlanBadge(isPro, remaining = 3) {
+    if (!aiPlanBadge) return;
+    if (isPro) {
+        aiPlanBadge.textContent = "👑 VERSION PRO ILLIMITÉE";
+        aiPlanBadge.classList.add("is-pro");
+    } else {
+        aiPlanBadge.textContent = `✨ ${remaining} ESSAI${remaining > 1 ? "S" : ""} GRATUIT${remaining > 1 ? "S" : ""}`;
+        aiPlanBadge.classList.remove("is-pro");
+    }
+}
+
+if (savedProCode) {
+    updatePlanBadge(true);
+    if (proCodeInput) proCodeInput.value = savedProCode;
+}
+
+if (toggleProBoxBtn && proUnlockBox) {
+    toggleProBoxBtn.addEventListener("click", () => {
+        proUnlockBox.hidden = !proUnlockBox.hidden;
+        if (!proUnlockBox.hidden && proCodeInput) proCodeInput.focus();
+    });
+}
+
+if (activateProBtn) {
+    activateProBtn.addEventListener("click", async () => {
+        const code = (proCodeInput.value || "").trim();
+        if (!code) {
+            proStatusMsg.textContent = "Entrez un code valide.";
+            return;
+        }
+
+        proStatusMsg.textContent = "Vérification…";
+        try {
+            const verifyUrl = ["http://", "localhost", ":3000", "/api/", "verify-pro"].join("");
+            const res = await fetch(verifyUrl, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ proCode: code })
+            });
+            const data = await res.json();
+
+            if (res.ok && data.valid) {
+                savedProCode = code;
+                localStorage.setItem(PRO_STORAGE_KEY, code);
+                updatePlanBadge(true);
+                proStatusMsg.style.color = "#059669";
+                proStatusMsg.textContent = "✅ Accès Pro activé !";
+                setTimeout(() => {
+                    proUnlockBox.hidden = true;
+                }, 1500);
+            } else {
+                proStatusMsg.style.color = "#DC2626";
+                proStatusMsg.textContent = data.error || "Code invalide.";
+            }
+        } catch {
+            proStatusMsg.style.color = "#DC2626";
+            proStatusMsg.textContent = "Serveur hors ligne.";
+        }
+    });
+}
+
+async function askWeatherAI(questionText) {
+    if (!lastWeatherPayload) return;
+
+    const { place, data } = lastWeatherPayload;
+    const weatherSummary = {
+        ville: place.name,
+        temperature_C: data.current.temperature_2m,
+        ressenti_C: data.current.apparent_temperature,
+        humidite_pourcent: data.current.relative_humidity_2m,
+        vent_kmh: data.current.wind_speed_10m,
+        precipitations_mm: data.current.precipitation,
+        max_7_jours_C: data.daily.temperature_2m_max,
+        risque_pluie_7_jours_pourcent: data.daily.precipitation_probability_max
+    };
+
+    aiResponseBox.hidden = false;
+    aiResponseBox.textContent = "⏳ Analyse des données météo par l'Agent IA en cours…";
+    askAiBtn.disabled = true;
+
+    try {
+        const endpoint = ["http://", "localhost", ":3000", "/api/", "conseil-ia"].join("");
+        const response = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                city: place.name,
+                question: questionText,
+                weatherSummary,
+                proCode: savedProCode
+            })
+        });
+
+        const textReply = await response.text();
+        let result;
+        try {
+            result = JSON.parse(textReply);
+        } catch {
+            throw new Error(`Réponse inattendue du serveur (${response.status})`);
+        }
+
+        if (response.status === 402 && result.limitReached) {
+            updatePlanBadge(false, 0);
+            if (proUnlockBox) proUnlockBox.hidden = false;
+            aiResponseBox.textContent = `🔒 ${result.error}`;
+            return;
+        }
+
+        if (!response.ok) {
+            throw new Error(result.error || "Erreur de communication avec le serveur IA.");
+        }
+
+        updatePlanBadge(Boolean(result.isPro), result.remaining);
+        aiResponseBox.textContent = result.advice;
+    } catch (error) {
+        aiResponseBox.textContent = `⚠️ ${error.message}`;
+    } finally {
+        askAiBtn.disabled = false;
+    }
+}
+
+if (aiForm) {
+    aiForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        askWeatherAI(aiQuestionInput.value.trim());
+    });
+}
+
+document.querySelectorAll("[data-ai-prompt]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+        const prompt = btn.dataset.aiPrompt;
+        aiQuestionInput.value = prompt;
+        askWeatherAI(prompt);
+    });
+});

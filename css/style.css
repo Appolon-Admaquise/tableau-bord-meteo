@@ -923,3 +923,161 @@ button {
         grid-template-columns: 1fr;
     }
 }
+/* =====================================================
+   8. MODULE AGENT IA DÉCISIONNEL
+===================================================== */
+.ai-advisor-card {
+    border: 1px solid rgba(91, 156, 230, 0.35);
+    background: linear-gradient(135deg, #FFFFFF 0%, #F4F8FF 100%);
+}
+
+.ai-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ai-badge {
+    background: linear-gradient(135deg, #4F94E8, #2563EB);
+    color: #FFFFFF;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+}
+
+.ai-presets {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.ai-preset-btn {
+    background-color: #EFF6FF;
+    color: var(--blue-dark);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 10px;
+    transition: all 0.2s ease;
+}
+
+.ai-preset-btn:hover {
+    background-color: var(--accent-blue);
+    color: #FFFFFF;
+}
+
+.ai-input-row {
+    display: flex;
+    gap: 8px;
+}
+
+.ai-input-row input {
+    flex: 1;
+    background-color: #F8FAFC;
+    border: 1px solid #CBD5E1;
+    border-radius: 12px;
+    padding: 9px 13px;
+    font-size: 13px;
+    color: var(--text-dark);
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.ai-input-row input:focus {
+    border-color: var(--accent-blue);
+    background-color: #FFFFFF;
+}
+
+.ai-input-row button {
+    background: linear-gradient(135deg, #4F94E8, #2563EB);
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 0 16px;
+    border-radius: 12px;
+    transition: opacity 0.2s, transform 0.2s;
+}
+
+.ai-input-row button:hover:not(:disabled) {
+    opacity: 0.92;
+    transform: translateY(-1px);
+}
+
+.ai-input-row button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.ai-response-box {
+    margin-top: 12px;
+    background-color: #FFFFFF;
+    border-left: 3px solid var(--accent-blue);
+    border-radius: 12px;
+    padding: 12px 15px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-dark);
+    white-space: pre-line;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+}
+/* =====================================================
+   9. SYSTÈME FREEMIUM & CODE PRO
+===================================================== */
+.ai-badge.is-pro {
+    background: linear-gradient(135deg, #F59E0B, #D97706);
+}
+
+.pro-unlock-toggle {
+    background-color: #FEF3C7;
+    color: #B45309;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 10px;
+    transition: all 0.2s ease;
+}
+
+.pro-unlock-toggle:hover {
+    background-color: #F59E0B;
+    color: #FFFFFF;
+}
+
+.pro-unlock-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    background-color: #FFFBEB;
+    border: 1px solid #FDE68A;
+    padding: 10px 12px;
+    border-radius: 12px;
+    margin-bottom: 10px;
+}
+
+.pro-unlock-box input {
+    flex: 1;
+    min-width: 180px;
+    background-color: #FFFFFF;
+    border: 1px solid #FCD34D;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+    outline: none;
+}
+
+.pro-unlock-box button {
+    background-color: #D97706;
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 8px;
+}
+
+.pro-status-msg {
+    font-size: 11px;
+    font-weight: 600;
+    color: #B45309;
+}
